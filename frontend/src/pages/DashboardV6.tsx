@@ -9,8 +9,12 @@ import { useTheme } from '@/hooks/useTheme';
 import { Sun, Moon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import logo from '@/assets/logo.png';
+import goldsyncLogo from '@/assets/goldsync.png';
+
 import { MarketClosedBanner } from '@/components/MarketClosedBanner';
 import { DashboardLockOverlay } from '@/components/DashboardLockOverlay';
+import { useBranding } from '@/context/BrandingContext';
+
 
 import globalCurrenciesImg from '@/assets/images/Global currencies.png';
 import pamp1ozImg from '@/assets/images/pamp 1oz.png';
@@ -54,7 +58,9 @@ const backgroundSlides = [
 
 const DashboardV6 = () => {
     const { isDark, toggle } = useTheme();
+    const { showBranding } = useBranding();
     const prices = useGoldPrices();
+
     const { categoryTitles, margin, marginType, isLocked, currencyRate, forceLiveMarketPricing } = useSettings();
     const [searchParams] = useSearchParams();
     const isTvMode = searchParams.get('tv') === '1';
@@ -248,16 +254,21 @@ const DashboardV6 = () => {
 
                         {/* 1. TOP LOGO SECTION */}
                         <div className={`flex flex-col items-center mb-4 sm:mb-6 shrink-0 pt-32 sm:pt-4 tv-content`}>
-                            <img
-                                src={logo}
-                                alt="Swiss Precious Metals"
-                                className="tv-logo h-20 sm:h-36 w-auto object-contain mb-4 sm:mb-6 drop-shadow-[0_8px_24px_rgba(0,0,0,0.8)]"
-                            />
-                            <h1 className="tv-title text-3xl sm:text-4xl font-serif tracking-widest text-white font-medium mb-4 uppercase drop-shadow-lg">
-                                Swiss Precious Metals
-                            </h1>
+                                    <img
+                                        src={showBranding ? logo : goldsyncLogo}
+                                        alt={showBranding ? "Swiss Precious Metals" : "GoldSync"}
+                                        className="tv-logo h-20 sm:h-36 w-auto object-contain mb-4 sm:mb-6 drop-shadow-[0_8px_24px_rgba(0,0,0,0.8)]"
+                                    />
+                                    {showBranding && (
+                                        <h1 className="tv-title text-3xl sm:text-4xl font-serif tracking-widest text-white font-medium mb-4 uppercase drop-shadow-lg">
+                                            Swiss Precious Metals
+                                        </h1>
+                                    )}
+
+
                             <div className="tv-divider w-32 h-1 bg-gradient-to-r from-transparent via-[#ab8c56] to-transparent opacity-50 mb-4" />
                         </div>
+
 
                         {prices.isWeekend && (
                             <div className="flex justify-center mb-4">
@@ -390,9 +401,11 @@ const DashboardV6 = () => {
                 <div className="tv-footer w-full shrink-0 flex flex-col items-center pb-6">
                     <div className="tv-footer-line w-24 h-px bg-[#ab8c56]/30 mb-4" />
                     <p className="text-[10px] uppercase tracking-[0.5em] text-white/60 text-center">
-                        © Swiss Precious Metals · Security & Precision · {now.getFullYear()}
+                        © {showBranding ? 'Swiss Precious Metals' : 'GoldSync'} · Security & Precision · {now.getFullYear()}
                     </p>
                 </div>
+
+
             </div>
 
 

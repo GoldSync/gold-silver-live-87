@@ -1,9 +1,13 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useGoldPrices, ProductPrice } from '@/hooks/useGoldPrices';
 import { useSettings } from '@/hooks/useSettings';
-import logo from '@/assets/goldsync.png';
+import goldsyncLogo from '@/assets/goldsync.png';
+import spmLogo from '@/assets/logo.png';
+
 import { MarketClosedBanner } from '@/components/MarketClosedBanner';
 import { DashboardLockOverlay } from '@/components/DashboardLockOverlay';
+import { useBranding } from '@/context/BrandingContext';
+
 
 const TROY_OZ_GRAMS = 31.1035;
 
@@ -29,7 +33,9 @@ function applyMargin(products: ProductPrice[], margin: number, type: MarginType,
 
 const DashboardV3 = () => {
     const prices = useGoldPrices();
+    const { showBranding } = useBranding();
     const { categoryTitles, margin, marginType, isLocked, currencyRate } = useSettings();
+
 
     const sections = [
         { key: 'jewelry' as const, title: categoryTitles.jewelry },
@@ -54,8 +60,16 @@ const DashboardV3 = () => {
             {isLocked && <DashboardLockOverlay />}
             {/* Crude Top Nav matching reference position */}
             <div style={{ padding: '10px 20px', display: 'flex', justifyContent: 'space-between', borderBottom: '2px solid black' }}>
-                <div><img src={logo} alt="Logo" style={{ height: '30px' }} /></div>
+                <div>
+                    <img 
+                        src={showBranding ? spmLogo : goldsyncLogo} 
+                        alt="Logo" 
+                        style={{ height: '30px' }} 
+                    />
+                </div>
                 <div style={{ display: 'flex', gap: '15px' }}>
+
+
                     <a href="#">Home</a>
                     <a href="#">About</a>
                     <a href="#" style={{ fontWeight: 'bold' }}>Collections</a>
@@ -140,11 +154,17 @@ const DashboardV3 = () => {
 
             {/* Crude Footer matching reference */}
             <div style={{ backgroundColor: '#222', color: 'white', textAlign: 'center', padding: '30px' }}>
-                <img src={logo} alt="Logo" style={{ filter: 'invert(1)', height: '40px' }} />
-                <h3>GoldSync</h3>
+                <img 
+                    src={showBranding ? spmLogo : goldsyncLogo} 
+                    alt="Logo" 
+                    style={{ filter: showBranding ? 'none' : 'invert(1)', height: '40px' }} 
+                />
+                <h3>{showBranding ? 'Swiss Precious Metals' : 'GoldSync'}</h3>
                 <p>Social Links Area</p>
-                <small>© {new Date().getFullYear()} All rights reserved. GoldSync.</small>
+                <small>© {new Date().getFullYear()} All rights reserved. {showBranding ? 'Swiss Precious Metals' : 'GoldSync'}.</small>
             </div>
+
+
         </div>
     );
 };

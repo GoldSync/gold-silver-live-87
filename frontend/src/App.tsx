@@ -16,7 +16,11 @@ import Login from "./pages/Login";
 import Admin from "./pages/Admin";
 import SuperAdmin from "@/pages/SuperAdmin";
 import Onboarding from "./pages/Onboarding";
+import Demo from "./pages/Demo";
 import NotFound from "./pages/NotFound";
+
+import { BrandingProvider } from "./context/BrandingContext";
+
 
 const queryClient = new QueryClient();
 
@@ -25,9 +29,12 @@ const App = () => (
     <AdminAuthProvider>
       <AuthProvider>
         <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
+          <BrandingProvider>
+            <Toaster />
+            <Sonner />
+            <BrowserRouter>
+
+
             <Routes>
               <Route path="/" element={<DashboardV6 />} />
               <Route path="/v0" element={<Index />} />
@@ -42,12 +49,16 @@ const App = () => (
               <Route path="/super-admin" element={<SuperAdmin />} />
               <Route path="/super-admmin" element={<Navigate to="/super-admin" replace />} />
               <Route path="/setup" element={<Onboarding />} />
+              <Route path="/demo" element={<Demo />} />
+
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
+          </BrandingProvider>
         </TooltipProvider>
       </AuthProvider>
+
     </AdminAuthProvider>
   </QueryClientProvider>
 );

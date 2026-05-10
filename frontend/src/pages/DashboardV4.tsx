@@ -7,9 +7,13 @@ import { useSettings } from '@/hooks/useSettings';
 import { useTheme } from '@/hooks/useTheme';
 import { Sun, Moon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import logo from '@/assets/goldsync.png';
+import goldsyncLogo from '@/assets/goldsync.png';
+import spmLogo from '@/assets/logo.png';
+
 import { MarketClosedBanner } from '@/components/MarketClosedBanner';
 import { DashboardLockOverlay } from '@/components/DashboardLockOverlay';
+import { useBranding } from '@/context/BrandingContext';
+
 
 import globalCurrenciesImg from '@/assets/images/Global currencies.png';
 import pamp1ozImg from '@/assets/images/pamp 1oz.png';
@@ -79,8 +83,10 @@ const rightSlides = [
 
 const DashboardV4 = () => {
     const { isDark, toggle } = useTheme();
+    const { showBranding } = useBranding();
     const prices = useGoldPrices();
     const { categoryTitles, margin, marginType, isLocked, currencyRate } = useSettings();
+
 
     const sections = [
         { key: 'jewelry' as const, title: categoryTitles.jewelry },
@@ -276,14 +282,19 @@ const DashboardV4 = () => {
                     {/* 1. TOP LOGO & TITLE SECTION */}
                     <div className="flex flex-col items-center mb-4 shrink-0">
                         <img
-                            src={logo}
-                            alt="GoldSync"
+                            src={showBranding ? spmLogo : goldsyncLogo}
+                            alt={showBranding ? "Swiss Precious Metals" : "GoldSync"}
                             className="h-20 sm:h-24 md:h-28 w-auto object-contain mb-3 drop-shadow-sm"
                         />
-                        <h1 className={`text-xl sm:text-2xl font-serif tracking-wide ${theme.textMain} font-medium mb-1`}>
-                            GoldSync
-                        </h1>
+                        {showBranding && (
+                            <h1 className={`text-xl sm:text-2xl font-serif tracking-wide ${theme.textMain} font-medium mb-1`}>
+                                Swiss Precious Metals
+                            </h1>
+                        )}
+
                         <div className={`flex items-center gap-2 text-[10px] sm:text-xs xl:text-sm tracking-[0.2em] uppercase font-semibold ${theme.goldText} whitespace-nowrap`}>
+
+
                             <span className="relative flex h-2 w-2 shrink-0">
                                 {prices.refreshing ? (
                                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#ab8c56] opacity-60"></span>
@@ -428,9 +439,11 @@ const DashboardV4 = () => {
                     </div>
                     <footer className="mt-2 pt-2 border-t border-border/50 text-center">
                         <p className="text-sm font-sans text-muted-foreground">
-                            © GoldSync. All rights reserved.
+                            © {showBranding ? 'Swiss Precious Metals' : 'GoldSync'}. All rights reserved.
                         </p>
                     </footer>
+
+
                 </div>
             </div>
 

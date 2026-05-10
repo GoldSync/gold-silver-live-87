@@ -1,9 +1,13 @@
 import { Moon, Sun, Activity, RefreshCw } from 'lucide-react';
-import logo from '@/assets/goldsync.png';
+import goldsyncLogo from '@/assets/goldsync.png';
+import spmLogo from '@/assets/logo.png';
+
 import { PriceData } from '@/hooks/useGoldPrices';
 import { AnimatedNumber } from './AnimatedNumber';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
+import { useBranding } from '@/context/BrandingContext';
+
 
 interface HeaderProps {
   isDark: boolean;
@@ -103,7 +107,9 @@ export function Header({
   lastGoldDiff = 0,
   lastSilverDiff = 0
 }: HeaderProps) {
+  const { showBranding } = useBranding();
   return (
+
     <header className="border-b border-border/50 backdrop-blur-sm bg-background/80 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
         {/* Top row: theme toggle */}
@@ -134,11 +140,20 @@ export function Header({
 
         {/* Brand name centered */}
         <div className="text-center mb-2 flex flex-col items-center gap-4">
-          <img src={logo} alt="GoldSync Logo" className="h-40 w-auto" />
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-foreground tracking-tight uppercase">
-            GoldSync
-          </h1>
+          <img
+            src={showBranding ? spmLogo : goldsyncLogo}
+            alt={showBranding ? "Swiss Precious Metals Logo" : "GoldSync Logo"}
+            className="h-20 sm:h-40 w-auto object-contain"
+          />
+          {showBranding && (
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-foreground tracking-tight uppercase">
+              Swiss Precious Metals
+            </h1>
+          )}
+
         </div>
+
+
 
         {/* Brand name centered */}
 
