@@ -2,7 +2,7 @@
     "rewrites": [
         {
             "source": "/api/(.*)",
-            "destination": "https://goldapi.skafold.app/api/$1"
+            "destination": "https://spm.qyvra.qzz.io/api/$1"
         },
         {
             "source": "/(.*)",

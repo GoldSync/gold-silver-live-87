@@ -5,7 +5,7 @@
 
 [[redirects]]
   from = "/api/*"
-  to = "https://goldapi.skafold.app/api/:splat"
+  to = "https://spm.qyvra.qzz.io/api/:splat"
   status = 200
   force = true
 

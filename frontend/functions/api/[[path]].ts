@@ -9,7 +9,7 @@ export const onRequest: PagesFunction = async (context) => {
   const url = new URL(request.url);
   
   // Target API base URL
-  const targetBase = "https://goldapi.skafold.app/api";
+  const targetBase = "https://spm.qyvra.qzz.io/api";
   const targetUrl = `${targetBase}/${path}${url.search}`;
 
   // Create a new request to the target API

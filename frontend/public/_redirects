@@ -1,2 +1,2 @@
-/api/* https://goldapi.skafold.app/api/:splat 200
+/api/* https://spm.qyvra.qzz.io/api/:splat 200
 /* /index.html 200
