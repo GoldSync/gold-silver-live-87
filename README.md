@@ -7,7 +7,7 @@ The project has been separated into independent **Frontend** and **Backend** dir
 ### [Backend](./backend)
 Node.js server responsible for live price scraping (Puppeteer), MongoDB management, and security.
 - **Run**: `cd backend && npm install && npm start`
-- **Deployment**: Recommended for **Railway.app**.
+- **Deployment**: Recommended for **DigitalOcean Droplet** (see the [DigitalOcean Guide](./DIGITALOCEAN_GUIDE.md)) or **AWS EC2** (see the [AWS Guide](./AWS_GUIDE.md)).
 
 ### [Frontend](./frontend)
 React + Vite dashboard with luxury Qatari design and high-precision pricing.
