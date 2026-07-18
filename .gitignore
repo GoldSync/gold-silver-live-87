@@ -30,3 +30,6 @@ dist-ssr
 spm
 spm.pub
 
+# Credentials and deployment records
+DIGITALOCEAN_DEPLOYMENT_RECORDS.md
+
