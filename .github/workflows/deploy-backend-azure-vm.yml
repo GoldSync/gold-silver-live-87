@@ -1,0 +1,79 @@
+name: Deploy Backend to Azure VM
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - backend/**
+      - .github/workflows/deploy-backend-azure-vm.yml
+  workflow_dispatch:
+
+env:
+  APP_ROOT: /var/www/gold-silver-live-87
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare server (cleanup + backup previous release)
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.AZ_HOST }}
+          username: ${{ secrets.AZ_USER }}
+          key: ${{ secrets.AZ_SSH_KEY }}
+          envs: APP_ROOT
+          script: |
+            df -h /
+            pm2 flush || true
+            sudo apt-get clean || true
+            sudo journalctl --vacuum-time=1d || true
+
+            rm -rf "$APP_ROOT/backend_old" || true
+            if [ -d "$APP_ROOT/backend" ]; then
+              mv "$APP_ROOT/backend" "$APP_ROOT/backend_old"
+            fi
+            mkdir -p "$APP_ROOT/backend"
+
+      - name: Upload backend files
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.AZ_HOST }}
+          username: ${{ secrets.AZ_USER }}
+          key: ${{ secrets.AZ_SSH_KEY }}
+          source: "backend/*"
+          target: ${{ env.APP_ROOT }}/backend
+          strip_components: 1
+          overwrite: true
+
+      - name: Install deps and restart PM2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.AZ_HOST }}
+          username: ${{ secrets.AZ_USER }}
+          key: ${{ secrets.AZ_SSH_KEY }}
+          envs: APP_ROOT
+          script: |
+            set -e
+            cd "$APP_ROOT/backend"
+
+            # .env lives one level up so it survives each release swap
+            cp "$APP_ROOT/.env" .env
+
+            export PUPPETEER_SKIP_DOWNLOAD=true
+            if [ -f package-lock.json ]; then
+              npm ci --omit=dev
+            else
+              npm install --omit=dev
+            fi
+
+            if pm2 info goldsync-backend > /dev/null 2>&1; then
+              pm2 restart goldsync-backend --update-env
+            else
+              pm2 start proxy.js --name goldsync-backend
+            fi
+            pm2 save

@@ -1,0 +1,51 @@
+#cloud-config
+# GoldSync backend VM bootstrap (Azure, Ubuntu 24.04). Mirrors the old DigitalOcean droplet:
+# Node 20 + PM2 + Nginx reverse proxy on :80 -> 127.0.0.1:3001, 2 GB swap for the 1 GB B1s size.
+package_update: true
+package_upgrade: true
+packages:
+  - nginx
+  - certbot
+  - python3-certbot-nginx
+  - git
+
+write_files:
+  - path: /etc/nginx/sites-available/goldsync
+    content: |
+      server {
+          listen 80 default_server;
+          server_name spm.qyvra.qzz.io _;
+
+          location / {
+              proxy_pass http://127.0.0.1:3001;
+              proxy_http_version 1.1;
+              proxy_set_header Upgrade $http_upgrade;
+              proxy_set_header Connection 'upgrade';
+              proxy_set_header Host $host;
+              proxy_cache_bypass $http_upgrade;
+              proxy_set_header X-Real-IP $remote_addr;
+              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+              proxy_set_header X-Forwarded-Proto $scheme;
+          }
+      }
+  - path: /etc/cron.weekly/cleanup-disk
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      su - azureuser -c "pm2 flush" || true
+      apt-get clean
+      apt-get autoremove -y
+      journalctl --vacuum-time=2d
+
+runcmd:
+  - fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+  - echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  - curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+  - apt-get install -y nodejs
+  - npm install -g pm2
+  - mkdir -p /var/www/gold-silver-live-87/backend
+  - chown -R azureuser:azureuser /var/www/gold-silver-live-87
+  - ln -sf /etc/nginx/sites-available/goldsync /etc/nginx/sites-enabled/goldsync
+  - rm -f /etc/nginx/sites-enabled/default
+  - nginx -t && systemctl restart nginx
+  - env PATH=$PATH:/usr/bin pm2 startup systemd -u azureuser --hp /home/azureuser
