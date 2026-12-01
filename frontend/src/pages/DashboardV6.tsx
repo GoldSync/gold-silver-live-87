@@ -16,12 +16,13 @@ import { DashboardLockOverlay } from '@/components/DashboardLockOverlay';
 import { useBranding } from '@/context/BrandingContext';
 
 
-import globalCurrenciesImg from '@/assets/images/Global currencies.png';
-import pamp1ozImg from '@/assets/images/pamp 1oz.png';
-import pampSilverImg from '@/assets/images/pamp-silver.png';
-import pampImg from '@/assets/images/pamp.png';
-import valcambiImg from '@/assets/images/Valcambi.png';
-import valcambi2Img from '@/assets/images/valcambi-2.png';
+import {
+    pamp as pampImg,
+    valcambi as valcambiImg,
+    pamp1oz as pamp1ozImg,
+    pampSilver as pampSilverImg,
+    valcambi2 as valcambi2Img,
+} from '@/assets/images/bg';
 
 const TROY_OZ_GRAMS = 31.1035;
 
@@ -159,19 +160,31 @@ const DashboardV6 = () => {
                 {/* Top Gradient for Header Visibility */}
                 <div className="absolute inset-x-0 top-0 h-[40vh] bg-gradient-to-b from-black via-black/40 to-transparent z-20 pointer-events-none"></div>
 
-                {backgroundSlides.map((slide, i) => (
-                    <div
-                        key={i}
-                        className={`absolute inset-0 transition-opacity duration-[4000ms] ease-in-out ${slideIndex === i ? 'opacity-100 z-10' : 'opacity-0 z-0'}`}
-                    >
-                        <div className="absolute inset-0 bg-black/50 z-10"></div>
-                        <img
-                            src={slide.image}
-                            alt={slide.title}
-                            className="absolute inset-0 w-full h-full object-cover opacity-60 slide-image"
-                        />
-                    </div>
-                ))}
+                {backgroundSlides.map((slide, i) => {
+                    // Only keep the active, previous (for the crossfade) and next (preload) slides mounted,
+                    // so low-memory TV browsers never hold all full-screen images decoded at once.
+                    const n = backgroundSlides.length;
+                    const isActive = slideIndex === i;
+                    const isNear = isActive || (slideIndex - 1 + n) % n === i || (slideIndex + 1) % n === i;
+                    if (!isNear) return null;
+                    return (
+                        <div
+                            key={i}
+                            className={`absolute inset-0 transition-opacity duration-[4000ms] ease-in-out ${isActive ? 'opacity-100 z-10' : 'opacity-0 z-0'}`}
+                        >
+                            <div className="absolute inset-0 bg-black/50 z-10"></div>
+                            <picture>
+                                <source srcSet={slide.image.webp} type="image/webp" />
+                                <img
+                                    src={slide.image.jpg}
+                                    alt={slide.title}
+                                    decoding="async"
+                                    className="absolute inset-0 w-full h-full object-cover opacity-60 slide-image"
+                                />
+                            </picture>
+                        </div>
+                    );
+                })}
             </div>
 
             {/* MAIN CONTENT LAYER */}

@@ -15,12 +15,12 @@ import { DashboardLockOverlay } from '@/components/DashboardLockOverlay';
 import { useBranding } from '@/context/BrandingContext';
 
 
-import globalCurrenciesImg from '@/assets/images/Global currencies.png';
-import pamp1ozImg from '@/assets/images/pamp 1oz.png';
-import pampSilverImg from '@/assets/images/pamp-silver.png';
-import pampImg from '@/assets/images/pamp.png';
-import valcambiImg from '@/assets/images/Valcambi.png';
-import valcambi2Img from '@/assets/images/valcambi-2.png';
+import globalCurrenciesImg from '@/assets/images/bg/global-currencies.jpg';
+import pamp1ozImg from '@/assets/images/bg/pamp-1oz.jpg';
+import pampSilverImg from '@/assets/images/bg/pamp-silver.jpg';
+import pampImg from '@/assets/images/bg/pamp.jpg';
+import valcambiImg from '@/assets/images/bg/valcambi.jpg';
+import valcambi2Img from '@/assets/images/bg/valcambi-2.jpg';
 
 const TROY_OZ_GRAMS = 31.1035;
 
