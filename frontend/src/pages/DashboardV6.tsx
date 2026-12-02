@@ -191,7 +191,8 @@ const DashboardV6 = () => {
             <div className={`absolute inset-0 z-10 overflow-y-auto flex flex-col items-center w-screen max-w-full ${isTvMode ? 'tv-mode' : ''}`}>
                 {/* TV Mode compact styles */}
                 {isTvMode && <style>{`
-                    .tv-mode { padding: 0 !important; }
+                    .tv-mode { padding: 0 !important; -webkit-user-select: none; user-select: none; }
+                    .tv-mode button { outline: none; -webkit-tap-highlight-color: transparent; }
                     .tv-mode .tv-logo { height: 5rem !important; margin-bottom: 0.5rem !important; }
                     .tv-mode .tv-title { font-size: 1.5rem !important; margin-bottom: 0.5rem !important; }
                     .tv-mode .tv-divider { margin-bottom: 0.5rem !important; }
