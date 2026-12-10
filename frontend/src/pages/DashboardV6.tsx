@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, type CSSProperties } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useGoldPrices, ProductPrice } from '@/hooks/useGoldPrices';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -25,6 +25,8 @@ import {
 } from '@/assets/images/bg';
 
 const TROY_OZ_GRAMS = 31.1035;
+const TV_STAGE_W = 1920;
+const TV_STAGE_H = 1080;
 
 type MarginType = 'fixed' | 'percent';
 
@@ -141,8 +143,42 @@ const DashboardV6 = () => {
 
     const contentWidthClass = isTvMode ? 'max-w-[96vw]' : 'max-w-[1400px]';
 
+    // TV mode lays the page out on a fixed 1920x1080 stage and scales it to the screen. Samsung TV
+    // browsers often report a small CSS viewport (e.g. 960x540), which otherwise squeezes the
+    // product grid to one clipped row; scaling keeps the same layout on every TV.
+    const [tvStage, setTvStage] = useState({ scale: 1, x: 0, y: 0 });
+    useEffect(() => {
+        if (!isTvMode) return;
+        const fit = () => {
+            const scale = Math.min(window.innerWidth / TV_STAGE_W, window.innerHeight / TV_STAGE_H);
+            setTvStage({
+                scale,
+                x: (window.innerWidth - TV_STAGE_W * scale) / 2,
+                y: (window.innerHeight - TV_STAGE_H * scale) / 2,
+            });
+        };
+        fit();
+        window.addEventListener('resize', fit);
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        return () => {
+            window.removeEventListener('resize', fit);
+            document.body.style.overflow = prevOverflow;
+        };
+    }, [isTvMode]);
+    const tvStageStyle: CSSProperties | undefined = isTvMode ? {
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        width: TV_STAGE_W,
+        height: TV_STAGE_H,
+        minHeight: 0,
+        transform: `translate(${tvStage.x}px, ${tvStage.y}px) scale(${tvStage.scale})`,
+        transformOrigin: '0 0',
+    } : undefined;
+
     return (
-        <div className={`min-h-screen h-screen transition-colors duration-1000 ${isDark ? 'dark bg-[#0a0f1a] text-blue-50' : 'bg-blue-50/30 text-slate-900'} relative overflow-hidden`}>
+        <div style={tvStageStyle} className={`min-h-screen h-screen transition-colors duration-1000 ${isDark ? 'dark bg-[#0a0f1a] text-blue-50' : 'bg-blue-50/30 text-slate-900'} relative overflow-hidden`}>
             {isLocked && <DashboardLockOverlay />}
             {/* Background elements */}
             <style>{`
@@ -193,6 +229,9 @@ const DashboardV6 = () => {
                 {isTvMode && <style>{`
                     .tv-mode { padding: 0 !important; -webkit-user-select: none; user-select: none; }
                     .tv-mode button { outline: none; -webkit-tap-highlight-color: transparent; }
+                    .tv-mode { width: auto !important; max-width: none !important; }
+                    .tv-mode .max-w-\\[96vw\\] { max-width: 1840px !important; }
+                    .tv-mode .tv-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
                     .tv-mode .tv-logo { height: 5rem !important; margin-bottom: 0.5rem !important; }
                     .tv-mode .tv-title { font-size: 1.5rem !important; margin-bottom: 0.5rem !important; }
                     .tv-mode .tv-divider { margin-bottom: 0.5rem !important; }
@@ -359,10 +398,14 @@ const DashboardV6 = () => {
                             <div className="flex flex-row overflow-x-auto no-scrollbar gap-4 sm:gap-12 bg-black/20 backdrop-blur-md px-6 sm:px-10 py-3 rounded-full border border-white/5 max-w-full">
                                 {sections.map(section => {
                                     const isActive = activeSection === section.key;
+                                    // On TVs the tabs rotate on their own and nobody clicks them. Samsung TV
+                                    // browsers paint a highlight box over every focusable button, so in TV
+                                    // mode render plain, non-focusable text instead.
+                                    const Tab = isTvMode ? 'span' : 'button';
                                     return (
-                                        <button
+                                        <Tab
                                             key={section.key}
-                                            onClick={() => setActiveSection(section.key)}
+                                            onClick={isTvMode ? undefined : () => setActiveSection(section.key)}
                                             className={`text-[10px] sm:text-sm font-sans uppercase tracking-[0.2em] sm:tracking-[0.25em] transition-all duration-500 relative pb-1 whitespace-nowrap ${isActive
                                                 ? `text-white font-bold`
                                                 : `${theme.goldText} hover:text-white`
@@ -372,7 +415,7 @@ const DashboardV6 = () => {
                                             {isActive && (
                                                 <span className="absolute bottom-0 left-0 w-full h-[2px] bg-[#ab8c56] rounded-full shadow-[0_0_10px_#ab8c56]" />
                                             )}
-                                        </button>
+                                        </Tab>
                                     );
                                 })}
                             </div>
