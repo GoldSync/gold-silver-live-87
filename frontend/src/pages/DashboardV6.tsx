@@ -66,7 +66,12 @@ const DashboardV6 = () => {
 
     const { categoryTitles, margin, marginType, isLocked, currencyRate, forceLiveMarketPricing } = useSettings();
     const [searchParams] = useSearchParams();
-    const isTvMode = searchParams.get('tv') === '1';
+    // TV mode turns on with ?tv=1, or automatically on smart-TV browsers (Samsung Tizen, LG webOS,
+    // etc.) so a TV opened on the plain URL still gets the TV layout. ?tv=0 forces it off.
+    const tvParam = searchParams.get('tv');
+    const isTvBrowser = typeof navigator !== 'undefined'
+        && /SMART-TV|SmartTV|Tizen|Web0S|webOS|NetCast|HbbTV|BRAVIA|AFT[A-Z]/i.test(navigator.userAgent);
+    const isTvMode = tvParam === '1' || (tvParam !== '0' && isTvBrowser);
 
     const sections = [
         { key: 'jewelry' as const, title: categoryTitles.jewelry },
